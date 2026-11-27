@@ -81,7 +81,9 @@ try {
     $TempDir = Join-Path $InstallDir "Temp"
     Initialize-Directory $TempDir
 
+    ##########################################
     # Install Java11 if not found
+    ##########################################
     Write-Log "---- Starting Java 11 installation"
 
     $JavaHome = Get-EnvVar `
