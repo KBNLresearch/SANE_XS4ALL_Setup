@@ -5,12 +5,18 @@
 # Must be run as Administrator
 
 # Default installation settings
-$Default_SolrWaybackVersion = "5.4.2"
+$ConfigPath = Join-Path $PSScriptRoot "solrwayback-versions.json"
+if (!(Test-Path $ConfigPath)) {
+    throw "Shared version configuration not found: $ConfigPath"
+}
+$SharedConfig = Get-Content -Raw -Path $ConfigPath | ConvertFrom-Json
+
+$Default_SolrWaybackVersion = $SharedConfig.solrwayback_version
 $Default_GithubBaseUrl = "https://github.com/netarchivesuite/solrwayback/releases/download"
 $Default_InstallDir = "C:\\Program Files\\"
 $Default_UserHome = Join-Path $Default_InstallDir "user\\home"
-$Default_TomcatVersion = "9.0.119"
-$Default_SolrVersion = "9.10.1"
+$Default_TomcatVersion = $SharedConfig.tomcat_version
+$Default_SolrVersion = $SharedConfig.solr_version
 
 $ErrorActionPreference = "Stop"
 $LogFile = "C:\\logs\\install-solrwayback-with-requirements.log"

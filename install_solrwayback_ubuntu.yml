@@ -4,10 +4,10 @@
   become: true
   gather_facts: true
 
+  vars_files:
+    - solrwayback-versions.json
+
   vars:
-    solrwayback_version: "5.4.2"
-    tomcat_version: "9.0.119"
-    solr_version: "9.10.1"
     install_dir: /opt
     download_dir: /var/cache/solrwayback-install
 

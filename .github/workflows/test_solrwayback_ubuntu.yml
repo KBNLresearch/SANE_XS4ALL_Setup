@@ -42,6 +42,9 @@ jobs:
           /usr/lib/jvm/msopenjdk-11-amd64/bin/java -version
           /usr/lib/jvm/msopenjdk-17-amd64/bin/java -version
           google-chrome --version
-          test -d /opt/solrwayback-5.4.2
-          test -d /opt/apache-tomcat-9.0.119
-          test -d /opt/solr-9.10.1
+          solrwayback_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["solrwayback_version"])')
+          tomcat_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["tomcat_version"])')
+          solr_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["solr_version"])')
+          test -d "/opt/solrwayback-$solrwayback_version"
+          test -d "/opt/apache-tomcat-$tomcat_version"
+          test -d "/opt/solr-$solr_version"

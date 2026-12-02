@@ -1,0 +1,5 @@
+{
+  "solrwayback_version": "5.4.2",
+  "tomcat_version": "9.0.119",
+  "solr_version": "9.10.1"
+}
