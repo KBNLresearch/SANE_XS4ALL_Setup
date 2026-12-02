@@ -1,4 +1,4 @@
-name: Test SolrWayback Installation
+name: Test SolrWayback-Win Installation
 
 on:
   workflow_dispatch:

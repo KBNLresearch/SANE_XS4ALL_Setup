@@ -1,0 +1,35 @@
+name: Test SolrWayback-Ubuntu Installation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths: [ 'install_solrwayback.sh' ]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [ main ]
+    paths: [ 'install_solrwayback.sh' ]
+
+jobs:
+  install-solrwayback:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Run install_solrwayback.sh
+        shell: bash
+        env:
+          JAVA_HOME: '/usr/lib/jvm/java-11-openjdk-amd64' # Set the JAVA_HOME for the Ubuntu environment
+        run: |
+          echo "Starting SolrWayback installation script"
+
+          if [ "$EUID" -eq 0 ]; then
+            echo "Running with administrator rights"
+            ./install_solrwayback.sh
+          else
+            echo "Elevating to administrator rights"
+            sudo ./install_solrwayback.sh
+          fi
