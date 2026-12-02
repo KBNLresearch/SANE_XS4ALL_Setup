@@ -18,18 +18,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-
-      - name: Run install_solrwayback.sh
-        shell: bash
-        env:
-          JAVA_HOME: '/usr/lib/jvm/java-11-openjdk-amd64' # Set the JAVA_HOME for the Ubuntu environment
+      - name: Install SolrWayback
         run: |
           echo "Starting SolrWayback installation script"
-
-          if [ "$EUID" -eq 0 ]; then
-            echo "Running with administrator rights"
-            ./install_solrwayback.sh
-          else
-            echo "Elevating to administrator rights"
-            sudo ./install_solrwayback.sh
-          fi
+          sudo bash ./install_solrwayback.sh
+        shell: bash
