@@ -29,16 +29,24 @@
         state: directory
         mode: "0755"
 
+    - name: Gather installed package information
+      ansible.builtin.package_facts:
+        manager: apt
+
     # Microsoft OpenJDK
     - name: Download Microsoft repository configuration
       ansible.builtin.get_url:
         url: "https://packages.microsoft.com/config/ubuntu/{{ ansible_distribution_version }}/packages-microsoft-prod.deb"
         dest: "{{ download_dir }}/packages-microsoft-prod.deb"
         mode: "0644"
+      when:
+        - "'msopenjdk-11' not in ansible_facts.packages or 'msopenjdk-17' not in ansible_facts.packages"
 
     - name: Configure Microsoft package repository
       ansible.builtin.apt:
         deb: "{{ download_dir }}/packages-microsoft-prod.deb"
+      when:
+        - "'msopenjdk-11' not in ansible_facts.packages or 'msopenjdk-17' not in ansible_facts.packages"
 
     - name: Install Microsoft OpenJDK
       ansible.builtin.apt:
@@ -47,35 +55,56 @@
           - msopenjdk-17
         state: present
         update_cache: true
+      when:
+        - "'msopenjdk-11' not in ansible_facts.packages or 'msopenjdk-17' not in ansible_facts.packages"
 
     # SolrWayback
+    - name: Check whether SolrWayback is already installed
+      ansible.builtin.stat:
+        path: "{{ install_dir }}/solrwayback-{{ solrwayback_version }}"
+      register: solrwayback_install
+
     - name: Create SolrWayback directory
       ansible.builtin.file:
         path: "{{ install_dir }}/solrwayback-{{ solrwayback_version }}"
         state: directory
         mode: "0755"
+      when: not solrwayback_install.stat.exists
 
     - name: Download and extract SolrWayback
       ansible.builtin.unarchive:
         src: "https://github.com/netarchivesuite/solrwayback/releases/download/{{ solrwayback_version }}/solrwayback_package_{{ solrwayback_version }}.zip"
         dest: "{{ install_dir }}/solrwayback-{{ solrwayback_version }}"
         remote_src: true
+      when: not solrwayback_install.stat.exists
 
     # Apache Tomcat
+    - name: Check whether Apache Tomcat is already installed
+      ansible.builtin.stat:
+        path: "{{ install_dir }}/apache-tomcat-{{ tomcat_version }}"
+      register: tomcat_install
+
     - name: Download and extract Apache Tomcat
       ansible.builtin.unarchive:
         src: "https://archive.apache.org/dist/tomcat/tomcat-9/v{{ tomcat_version }}/bin/apache-tomcat-{{ tomcat_version }}.tar.gz"
         dest: "{{ install_dir }}"
         remote_src: true
         creates: "{{ install_dir }}/apache-tomcat-{{ tomcat_version }}"
+      when: not tomcat_install.stat.exists
 
     # Apache Solr
+    - name: Check whether Apache Solr is already installed
+      ansible.builtin.stat:
+        path: "{{ install_dir }}/solr-{{ solr_version }}"
+      register: solr_install
+
     - name: Download and extract Apache Solr
       ansible.builtin.unarchive:
         src: "https://archive.apache.org/dist/solr/solr/{{ solr_version }}/solr-{{ solr_version }}.tgz"
         dest: "{{ install_dir }}"
         remote_src: true
         creates: "{{ install_dir }}/solr-{{ solr_version }}"
+      when: not solr_install.stat.exists
 
     # Google Chrome
     - name: Download Google Chrome
@@ -83,10 +112,12 @@
         url: "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb"
         dest: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
         mode: "0644"
+      when: "'google-chrome-stable' not in ansible_facts.packages"
 
     - name: Install Google Chrome
       ansible.builtin.apt:
         deb: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
+      when: "'google-chrome-stable' not in ansible_facts.packages"
 
     # Verification
     - name: Verify Java installation
