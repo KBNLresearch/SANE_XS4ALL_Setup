@@ -39,8 +39,8 @@ jobs:
 
       - name: Verify installed tools
         run: |
-          /usr/lib/jvm/msopenjdk-11-amd64/bin/java -version
-          /usr/lib/jvm/msopenjdk-17-amd64/bin/java -version
+          java_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["java_version"])')
+          /usr/lib/jvm/msopenjdk-${java_version}-amd64/bin/java -version
           google-chrome --version
           solrwayback_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["solrwayback_version"])')
           tomcat_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["tomcat_version"])')

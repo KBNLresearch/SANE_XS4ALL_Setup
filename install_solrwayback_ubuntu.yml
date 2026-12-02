@@ -33,30 +33,26 @@
       ansible.builtin.package_facts:
         manager: apt
 
-    # Microsoft OpenJDK
+    # Java (Microsoft OpenJDK)
     - name: Download Microsoft repository configuration
       ansible.builtin.get_url:
         url: "https://packages.microsoft.com/config/ubuntu/{{ ansible_distribution_version }}/packages-microsoft-prod.deb"
         dest: "{{ download_dir }}/packages-microsoft-prod.deb"
         mode: "0644"
-      when:
-        - "'msopenjdk-11' not in ansible_facts.packages or 'msopenjdk-17' not in ansible_facts.packages"
+      when: ("msopenjdk-" ~ java_version) not in ansible_facts.packages
 
     - name: Configure Microsoft package repository
       ansible.builtin.apt:
         deb: "{{ download_dir }}/packages-microsoft-prod.deb"
-      when:
-        - "'msopenjdk-11' not in ansible_facts.packages or 'msopenjdk-17' not in ansible_facts.packages"
+      when: ("msopenjdk-" ~ java_version) not in ansible_facts.packages
 
-    - name: Install Microsoft OpenJDK
+    - name: Install Java (Microsoft OpenJDK)
       ansible.builtin.apt:
         name:
-          - msopenjdk-11
-          - msopenjdk-17
+          - "msopenjdk-{{ java_version }}"
         state: present
         update_cache: true
-      when:
-        - "'msopenjdk-11' not in ansible_facts.packages or 'msopenjdk-17' not in ansible_facts.packages"
+      when: ("msopenjdk-" ~ java_version) not in ansible_facts.packages
 
     # SolrWayback
     - name: Check whether SolrWayback is already installed

@@ -1,6 +1,6 @@
 # The script downloads the SolrWayback bundle, extracts it, and copies the
 # required properties files into the configured user home folder.
-# Also installs Java 11 if not already installed.
+# Also installs Java if not already installed.
 
 # Must be run as Administrator
 
@@ -88,36 +88,37 @@ try {
     Initialize-Directory $TempDir
 
     ##########################################
-    # Install Java11 if not found
+    # Install Java if not found
     ##########################################
-    Write-Log "---- Starting Java 11 installation"
+    $JavaVersion = $SharedConfig.java_version
+    Write-Log "---- Starting Java $JavaVersion installation"
 
     $JavaHome = Get-EnvVar `
         -Name "JAVA_HOME" `
-        -Default (Join-Path $InstallDir "Java\\jdk-11")
+        -Default (Join-Path $InstallDir "Java\\jdk-$JavaVersion")
 
     [Environment]::SetEnvironmentVariable("JAVA_HOME", $JavaHome, "Machine")
     $env:JAVA_HOME = $JavaHome
     Write-Log "Configured machine-wide JAVA_HOME as $JavaHome"
 
     if (!(Test-Path $JavaHome)) {
-        $msi = Join-Path $env:TEMP "temurin11.msi"
-        $javaInstallerUrl = "https://aka.ms/download-jdk/microsoft-jdk-11-windows-x64.msi"
+        $msi = Join-Path $env:TEMP "temurin$JavaVersion.msi"
+        $javaInstallerUrl = "https://aka.ms/download-jdk/microsoft-jdk-$JavaVersion-windows-x64.msi"
 
-        Write-Log "Java 11 not detected; downloading Java 11 MSI from $javaInstallerUrl"
+        Write-Log "Java $JavaVersion not detected; downloading Java $JavaVersion MSI from $javaInstallerUrl"
         Invoke-WebRequest -Uri $javaInstallerUrl -OutFile $msi
 
-        Write-Log "Installing Java 11 to $JavaHome"
+        Write-Log "Installing Java $JavaVersion to $JavaHome"
         Start-Process -FilePath 'msiexec.exe' -Wait -ArgumentList "/i", "`"$msi`"", "INSTALLDIR=`"$JavaHome`"", "/qn"
 
         if (Test-Path $JavaHome) {
             $JavaHome = $JavaHome
-            Write-Log "Java 11 installed to $JavaHome"
+            Write-Log "Java $JavaVersion installed to $JavaHome"
         } else {
-            throw "Java 11 path does not exist after installation: $JavaHome"
+            throw "Java $JavaVersion path does not exist after installation: $JavaHome"
         }
     } else {
-        Write-Log "Java 11 already present  at $JavaHome"
+        Write-Log "Java $JavaVersion already present at $JavaHome"
     }
 
     ##########################################
