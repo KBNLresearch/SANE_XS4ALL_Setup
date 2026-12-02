@@ -50,9 +50,9 @@ rsync -vPrlgoD --files-from=</path/transfer_list> <source file location> <userna
 
 ### SolrWayback
 
-The main tool for working with WARC files is [SolrWayback](https://github.com/netarchivesuite/solrwayback). This tool is installed in the environment using the included [powershell script](install_solrwayback.ps1).
+The main tool for working with WARC files is [SolrWayback](https://github.com/netarchivesuite/solrwayback). This tool is installed in the environment using the included [shell script](install_solrwayback.sh) for ubuntu or [powershell script](install_solrwayback.ps1) for Windows.
 
-The script will install the following requirements as well (see/edit top lines of [script](install_solrwayback.ps1) for version numbers of each):
+The script will install the following requirements as well (see/edit top lines of the scripts for version numbers of each):
 
 - Java 11
 - Tomcat 9
