@@ -1,0 +1,50 @@
+name: Test SolrWayback-Ubuntu Installation
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths: [ 'install_solrwayback_ubuntu.yml' ]
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [ main ]
+    paths: [ 'install_solrwayback_ubuntu.yml' ]
+
+jobs:
+  install-solrwayback:
+    if: github.event.pull_request.draft != true
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install Ansible
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ansible
+
+      - name: Validate Ansible Playbook syntax
+        run: |
+          ansible-playbook -i localhost, -c local \
+            install_solrwayback_ubuntu.yml --syntax-check
+
+      - name: Run install_solrwayback_ubuntu.yml
+        env:
+          JAVA_HOME: '/dummy_location'
+        run: |
+          echo "Starting SolrWayback installation playbook"
+          ansible-playbook -i localhost, -c local \
+            install_solrwayback_ubuntu.yml
+
+      - name: Verify installed tools
+        run: |
+          java_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["java_version"])')
+          /usr/lib/jvm/msopenjdk-${java_version}-amd64/bin/java -version
+          google-chrome --version
+          solrwayback_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["solrwayback_version"])')
+          tomcat_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["tomcat_version"])')
+          solr_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["solr_version"])')
+          test -d "/opt/solrwayback-$solrwayback_version"
+          test -d "/opt/apache-tomcat-$tomcat_version"
+          test -d "/opt/solr-$solr_version"
