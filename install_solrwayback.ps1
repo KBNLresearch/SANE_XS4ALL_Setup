@@ -232,7 +232,7 @@ try {
         -Name "SOLR_INSTALL_DIR" `
         -Default (Join-Path $InstallDir "solr9")
     $SolrArchiveName = "solr-$SolrVersion-src.tgz"
-    $SolrArchiveUrl = "https://dlcdn.apache.org/solr/solr/$SolrVersion/$SolrArchiveName"
+    $SolrArchiveUrl = "https://archive.apache.org/dist/solr/solr/$SolrVersion/$SolrArchiveName"
     $SolrZipPath = Join-Path $TempDir $SolrArchiveName
 
     Write-Log "Install Apache Solr (version: $SolrVersion)"

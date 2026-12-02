@@ -172,7 +172,7 @@ write_log "Tomcat 9 installed to $TOMCAT_INSTALL_DIR"
 write_log "---- Starting Apache Solr installation"
 
 solr_archive_name="solr-$SOLR_VERSION-src.tgz"
-solr_archive_url="https://dlcdn.apache.org/solr/solr/$SOLR_VERSION/$solr_archive_name"
+solr_archive_url="https://archive.apache.org/dist/solr/solr/$SOLR_VERSION/$solr_archive_name"
 solr_zip_path="$TEMP_DIR/$solr_archive_name"
 
 write_log "Install Apache Solr (version: $SOLR_VERSION)"
