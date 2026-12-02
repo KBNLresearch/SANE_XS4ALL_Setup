@@ -50,14 +50,14 @@ rsync -vPrlgoD --files-from=</path/transfer_list> <source file location> <userna
 
 ### SolrWayback
 
-The main tool for working with WARC files is [SolrWayback](https://github.com/netarchivesuite/solrwayback). Components can be added in SANE using the included [Ansible Playbook](install_solrwayback_ubuntu.yml) for ubuntu or [Powershell script](install_solrwayback_win.ps1) for Windows. The following dependencies will also be installed:
+The main tool for working with WARC files is [SolrWayback](https://github.com/netarchivesuite/solrwayback), which can be added as a Component when creating a VM in SANE using the included [Ansible Playbook](install_solrwayback_ubuntu.yml) for ubuntu or [Powershell script](install_solrwayback_win.ps1) for Windows. This will also install the following dependencies:
 
-- Java 11
-- Tomcat 9
-- Solr 9
+- Java
+- Tomcat
+- Solr
 - Chrome (latest)
 
-Exact version numbers can be specified in the associated [JSON](solrwayback-versions.json)
+Exact version numbers for all tools can be specified in the associated [JSON](solrwayback-versions.json)
 
 ### Python packages
 
