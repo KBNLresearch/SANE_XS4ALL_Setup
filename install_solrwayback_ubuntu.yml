@@ -10,6 +10,7 @@
   vars:
     install_dir: /opt
     download_dir: /var/cache/solrwayback-install
+    solrwayback_home: "/opt/solrwayback-{{ solrwayback_version }}"
 
   tasks:
     - name: Install prerequisites
@@ -123,3 +124,21 @@
     - name: Verify Chrome installation
       ansible.builtin.command: google-chrome --version
       changed_when: false
+
+# run solrwayback
+    - name: Start SolrWayback
+      ansible.builtin.command:
+        argv:
+          - "{{ solrwayback_home }}/bin/solrwayback.sh"
+          - start
+      register: solrwayback_start
+      changed_when: "'SolrWayback started' in solrwayback_start.stdout"
+
+    - name: Verify SolrWayback is running
+      ansible.builtin.uri:
+        url: "http://localhost:8080/solrwayback/"
+        return_content: yes
+      register: solrwayback_response
+      retries: 5
+      delay: 10
+      until: solrwayback_response.status == 200
