@@ -1,0 +1,177 @@
+{
+  "@context": {
+    "dpv": "https://w3id.org/dpv#",
+    "duodrl": "https://w3id.org/duodrl#",
+    "loc": "https://w3id.org/dpv/loc#",
+    "odrl": "http://www.w3.org/ns/odrl/2/",
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "schema": "https://schema.org/",
+    "tre": "https://w3id.org/tre/vocabulary/v0#",
+    "xsd": "http://www.w3.org/2001/XMLSchema#",
+    "yso": "http://www.yso.fi/onto/yso/"
+  },
+  "@graph": [
+    {
+      "@id": "https://doi.org/10.5281/zenodo.18456775",
+      "@type": "odrl:Offer",
+      "odrl:permission": {
+        "@id": "_:permission"
+      },
+      "odrl:profile": {
+        "@id": "https://w3id.org/tre/vocabulary/v0"
+      },
+      "odrl:prohibition": {
+        "@id": "_:prohibition-distribute"
+      },
+      "schema:name": "ODISSEI Five Safes license",
+      "schema:version": "1.1.0"
+    },
+    {
+      "@id": "_:permission",
+      "odrl:action": {
+        "@id": "_:action-analyse"
+      },
+      "odrl:assignee": [
+        {
+          "@id": "_:assignee-country"
+        },
+        {
+          "@id": "_:assignee-affiliation"
+        }
+      ],
+      "odrl:assigner": {
+        "@id": "https://odissei-data.nl/"
+      },
+      "odrl:duty": [
+        {
+          "@id": "_:duty-declare-purpose"
+        },
+        {
+          "@id": "_:duty-provide-purpose"
+        },
+        {
+          "@id": "_:duty-accept-terms"
+        }
+      ],
+      "odrl:target": {
+        "@id": "https://example.org/dataset"
+      }
+    },
+    {
+      "@id": "_:action-analyse",
+      "odrl:refinement": {
+        "@id": "_:refinement-virtual-location"
+      },
+      "rdf:value": {
+        "@id": "tre:analyse"
+      }
+    },
+    {
+      "@id": "_:refinement-virtual-location",
+      "odrl:leftOperand": {
+        "@id": "odrl:virtualLocation"
+      },
+      "odrl:operator": {
+        "@id": "odrl:eq"
+      },
+      "odrl:rightOperand": {
+        "@id": "https://w3id.org/tre/instance/sane#SANE"
+      }
+    },
+    {
+      "@id": "_:assignee-country",
+      "@type": "odrl:PartyCollection",
+      "odrl:refinement": {
+        "@id": "_:assignee-country-refinement"
+      }
+    },
+    {
+      "@id": "_:assignee-country-refinement",
+      "odrl:leftOperand": {
+        "@id": "odrl:spatial"
+      },
+      "odrl:operator": {
+        "@id": "odrl:isAnyOf"
+      },
+      "odrl:rightOperand": {
+        "@id": "loc:EEA"
+      }
+    },
+    {
+      "@id": "_:assignee-affiliation",
+      "@type": "odrl:PartyCollection",
+      "odrl:refinement": {
+        "@id": "_:assignee-affiliation-refinement"
+      }
+    },
+    {
+      "@id": "_:assignee-affiliation-refinement",
+      "odrl:leftOperand": {
+        "@id": "urn:oid:1.3.6.1.4.1.5923.1.1.1.1"
+      },
+      "odrl:operator": {
+        "@id": "odrl:isAnyOf"
+      },
+      "odrl:rightOperand": [
+        "employee",
+        "faculty",
+        "member",
+        "affiliate"
+      ]
+    },
+    {
+      "@id": "_:duty-declare-purpose",
+      "odrl:action": {
+        "@id": "_:duty-declare-purpose-action"
+      }
+    },
+    {
+      "@id": "_:duty-declare-purpose-action",
+      "odrl:refinement": {
+        "@id": "_:duty-declare-purpose-refinement"
+      },
+      "rdf:value": {
+        "@id": "tre:declareIntendedPurpose"
+      }
+    },
+    {
+      "@id": "_:duty-declare-purpose-refinement",
+      "odrl:leftOperand": {
+        "@id": "odrl:purpose"
+      },
+      "odrl:operator": {
+        "@id": "odrl:isAnyOf"
+      },
+      "odrl:rightOperand": {
+        "@id": "dpv:NonCommercialResearch"
+      }
+    },
+    {
+      "@id": "_:duty-provide-purpose",
+      "odrl:action": {
+        "@id": "tre:provideAccessPurpose"
+      }
+    },
+    {
+      "@id": "_:duty-accept-terms",
+      "odrl:action": {
+        "@id": "tre:acceptTerms"
+      },
+      "odrl:target": {
+        "@id": "https://doi.org/10.5281/zenodo.18456775"
+      }
+    },
+    {
+      "@id": "_:prohibition-distribute",
+      "odrl:action": {
+        "@id": "odrl:distribute"
+      },
+      "odrl:assigner": {
+        "@id": "https://odissei-data.nl/"
+      },
+      "odrl:target": {
+        "@id": "https://example.org/dataset"
+      }
+    }
+  ]
+}
