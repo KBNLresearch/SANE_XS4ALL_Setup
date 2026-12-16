@@ -62,6 +62,12 @@
         regexp: '(<Connector port=")8080(" protocol="HTTP/1\.1")'
         replace: '\g<1>{{ solrwayback_http_port }}\2'
 
+    - name: Allow all local users to manage SolrWayback files
+      ansible.builtin.file:
+        path: "{{ solrwayback_package_dir }}"
+        mode: "o+rwX"
+        recurse: true
+
     # Google Chrome
     - name: Install Google Chrome
       block:
