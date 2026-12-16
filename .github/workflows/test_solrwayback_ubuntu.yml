@@ -30,8 +30,6 @@ jobs:
             install_solrwayback_ubuntu.yml --syntax-check
 
       - name: Run install_solrwayback_ubuntu.yml
-        env:
-          JAVA_HOME: '/dummy_location'
         run: |
           set -o pipefail
           {
