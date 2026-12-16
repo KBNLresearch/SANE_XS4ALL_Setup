@@ -12,6 +12,7 @@
     download_dir: /var/cache/solrwayback-install
     solrwayback_home: "/opt/solrwayback-{{ solrwayback_version }}"
     solrwayback_package_dir: "{{ solrwayback_home }}/solrwayback_package_{{ solrwayback_version }}"
+    solrwayback_http_port: 8081
 
   tasks:
     - name: Install prerequisites
@@ -63,18 +64,31 @@
         remote_src: true
       when: not solrwayback_found.stat.exists
 
-    # Google Chrome
-    - name: Download Google Chrome
-      ansible.builtin.get_url:
-        url: "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb"
-        dest: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
-        mode: "0644"
-      when: "'google-chrome-stable' not in ansible_facts.packages"
+    - name: Configure bundled Tomcat HTTP port
+      ansible.builtin.replace:
+        path: "{{ solrwayback_package_dir }}/tomcat-9/conf/server.xml"
+        regexp: '(<Connector port=")8080(" protocol="HTTP/1\.1")'
+        replace: '\g<1>{{ solrwayback_http_port }}\2'
 
+    # Google Chrome
     - name: Install Google Chrome
-      ansible.builtin.apt:
-        deb: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
-      when: "'google-chrome-stable' not in ansible_facts.packages"
+      block:
+        - name: Download Google Chrome installer
+          ansible.builtin.get_url:
+            url: "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb"
+            dest: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
+            mode: "0644"
+          when: "'google-chrome-stable' not in ansible_facts.packages"
+
+        - name: Install Google Chrome package
+          ansible.builtin.apt:
+            deb: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
+          when: "'google-chrome-stable' not in ansible_facts.packages"
+      always:
+        - name: Remove Google Chrome installer
+          ansible.builtin.file:
+            path: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
+            state: absent
 
     # Verification
     - name: Verify Java installation
@@ -98,7 +112,7 @@
 
     - name: Verify SolrWayback is running
       ansible.builtin.uri:
-        url: "http://localhost:8080/solrwayback/"
+        url: "http://localhost:{{ solrwayback_http_port }}/solrwayback/"
         return_content: yes
       register: solrwayback_response
       retries: 5
