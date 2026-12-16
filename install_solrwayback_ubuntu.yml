@@ -97,16 +97,29 @@
       ansible.builtin.command: google-chrome --version
       changed_when: false
 
-# run solrwayback
-    - name: Start SolrWayback
+    - name: Start bundled Apache Solr
       ansible.builtin.command:
         argv:
-          - bash
-          - ./solrwayback_bundle.sh
+          - ./solr-9/bin/solr
           - start
+          - -c
+          - -m
+          - 4g
         chdir: "{{ solrwayback_package_dir }}"
-      register: solrwayback_start
-      changed_when: "'Started SolrWayback' in solrwayback_start.stdout"
+
+    - name: Verify bundled Apache Solr is running
+      ansible.builtin.uri:
+        url: "http://localhost:8983/solr/admin/info/system?wt=json"
+      register: solr_response
+      retries: 12
+      delay: 5
+      until: (solr_response.status | default(0)) == 200
+
+    - name: Start bundled Tomcat
+      ansible.builtin.command:
+        argv:
+          - ./tomcat-9/bin/startup.sh
+        chdir: "{{ solrwayback_package_dir }}"
 
     - name: Verify SolrWayback is running
       ansible.builtin.uri:
@@ -115,4 +128,4 @@
       register: solrwayback_response
       retries: 5
       delay: 10
-      until: solrwayback_response.status == 200
+      until: (solrwayback_response.status | default(0)) == 200
