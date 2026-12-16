@@ -12,6 +12,7 @@
     download_dir: /var/cache/solrwayback-install
     solrwayback_home: "/opt/solrwayback-{{ solrwayback_version }}"
     solrwayback_package_dir: "{{ solrwayback_home }}/solrwayback_package_{{ solrwayback_version }}"
+    solrwayback_http_port: 8081
 
   tasks:
     - name: Install prerequisites
@@ -63,6 +64,12 @@
         remote_src: true
       when: not solrwayback_found.stat.exists
 
+    - name: Configure bundled Tomcat HTTP port
+      ansible.builtin.replace:
+        path: "{{ solrwayback_package_dir }}/tomcat-9/conf/server.xml"
+        regexp: '(<Connector port=")8080(" protocol="HTTP/1\.1")'
+        replace: '\g<1>{{ solrwayback_http_port }}\2'
+
     # Google Chrome
     - name: Download Google Chrome
       ansible.builtin.get_url:
@@ -98,7 +105,7 @@
 
     - name: Verify SolrWayback is running
       ansible.builtin.uri:
-        url: "http://localhost:8080/solrwayback/"
+        url: "http://localhost:{{ solrwayback_http_port }}/solrwayback/"
         return_content: yes
       register: solrwayback_response
       retries: 5
