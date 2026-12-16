@@ -47,27 +47,27 @@
     - name: Check whether SolrWayback is already installed
       ansible.builtin.stat:
         path: "{{ solrwayback_package_dir }}/bin/solrwayback.sh"
-      register: solrwayback_install
+      register: solrwayback_found
 
     - name: Create SolrWayback directory
       ansible.builtin.file:
         path: "{{ install_dir }}/solrwayback-{{ solrwayback_version }}"
         state: directory
         mode: "0755"
-      when: not solrwayback_install.stat.exists
+      when: not solrwayback_found.stat.exists
 
     - name: Download and extract SolrWayback
       ansible.builtin.unarchive:
         src: "https://github.com/netarchivesuite/solrwayback/releases/download/{{ solrwayback_version }}/solrwayback_package_{{ solrwayback_version }}.zip"
         dest: "{{ install_dir }}/solrwayback-{{ solrwayback_version }}"
         remote_src: true
-      when: not solrwayback_install.stat.exists
+      when: not solrwayback_found.stat.exists
 
     # Apache Tomcat
     - name: Check whether Apache Tomcat is already installed
       ansible.builtin.stat:
         path: "{{ install_dir }}/apache-tomcat-{{ tomcat_version }}"
-      register: tomcat_install
+      register: tomcat_found
 
     - name: Download and extract Apache Tomcat
       ansible.builtin.unarchive:
@@ -75,13 +75,13 @@
         dest: "{{ install_dir }}"
         remote_src: true
         creates: "{{ install_dir }}/apache-tomcat-{{ tomcat_version }}"
-      when: not tomcat_install.stat.exists
+      when: not tomcat_found.stat.exists
 
     # Apache Solr
     - name: Check whether Apache Solr is already installed
       ansible.builtin.stat:
         path: "{{ install_dir }}/solr-{{ solr_version }}"
-      register: solr_install
+      register: solr_found
 
     - name: Download and extract Apache Solr
       ansible.builtin.unarchive:
@@ -89,7 +89,7 @@
         dest: "{{ install_dir }}"
         remote_src: true
         creates: "{{ install_dir }}/solr-{{ solr_version }}"
-      when: not solr_install.stat.exists
+      when: not solr_found.stat.exists
 
     # Google Chrome
     - name: Download Google Chrome
