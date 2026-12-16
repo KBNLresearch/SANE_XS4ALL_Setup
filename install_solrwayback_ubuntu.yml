@@ -63,34 +63,6 @@
         remote_src: true
       when: not solrwayback_found.stat.exists
 
-    # Apache Tomcat
-    - name: Check whether Apache Tomcat is already installed
-      ansible.builtin.stat:
-        path: "{{ install_dir }}/apache-tomcat-{{ tomcat_version }}"
-      register: tomcat_found
-
-    - name: Download and extract Apache Tomcat
-      ansible.builtin.unarchive:
-        src: "https://archive.apache.org/dist/tomcat/tomcat-9/v{{ tomcat_version }}/bin/apache-tomcat-{{ tomcat_version }}.tar.gz"
-        dest: "{{ install_dir }}"
-        remote_src: true
-        creates: "{{ install_dir }}/apache-tomcat-{{ tomcat_version }}"
-      when: not tomcat_found.stat.exists
-
-    # Apache Solr
-    - name: Check whether Apache Solr is already installed
-      ansible.builtin.stat:
-        path: "{{ install_dir }}/solr-{{ solr_version }}"
-      register: solr_found
-
-    - name: Download and extract Apache Solr
-      ansible.builtin.unarchive:
-        src: "https://archive.apache.org/dist/solr/solr/{{ solr_version }}/solr-{{ solr_version }}.tgz"
-        dest: "{{ install_dir }}"
-        remote_src: true
-        creates: "{{ install_dir }}/solr-{{ solr_version }}"
-      when: not solr_found.stat.exists
-
     # Google Chrome
     - name: Download Google Chrome
       ansible.builtin.get_url:
