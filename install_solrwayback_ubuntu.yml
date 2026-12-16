@@ -10,8 +10,7 @@
   vars:
     install_dir: /opt
     download_dir: /var/cache/solrwayback-install
-    solrwayback_home: "/opt/solrwayback-{{ solrwayback_version }}"
-    solrwayback_package_dir: "{{ solrwayback_home }}/solrwayback_package_{{ solrwayback_version }}"
+    solrwayback_package_dir: "{{ install_dir }}/solrwayback_package_{{ solrwayback_version }}"
     solrwayback_http_port: 8081
 
   tasks:
@@ -50,17 +49,10 @@
         path: "{{ solrwayback_package_dir }}/solrwayback_bundle.sh"
       register: solrwayback_found
 
-    - name: Create SolrWayback directory
-      ansible.builtin.file:
-        path: "{{ install_dir }}/solrwayback-{{ solrwayback_version }}"
-        state: directory
-        mode: "0755"
-      when: not solrwayback_found.stat.exists
-
     - name: Download and extract SolrWayback
       ansible.builtin.unarchive:
         src: "https://github.com/netarchivesuite/solrwayback/releases/download/{{ solrwayback_version }}/solrwayback_package_{{ solrwayback_version }}.zip"
-        dest: "{{ install_dir }}/solrwayback-{{ solrwayback_version }}"
+        dest: "{{ install_dir }}"
         remote_src: true
       when: not solrwayback_found.stat.exists
 
@@ -69,6 +61,12 @@
         path: "{{ solrwayback_package_dir }}/tomcat-9/conf/server.xml"
         regexp: '(<Connector port=")8080(" protocol="HTTP/1\.1")'
         replace: '\g<1>{{ solrwayback_http_port }}\2'
+
+    - name: Configure bundle launcher for shared-user access
+      ansible.builtin.lineinfile:
+        path: "{{ solrwayback_package_dir }}/solrwayback_bundle.sh"
+        insertafter: '^#!'
+        line: "umask 000"
 
     # Google Chrome
     - name: Install Google Chrome
@@ -99,16 +97,27 @@
       ansible.builtin.command: google-chrome --version
       changed_when: false
 
-# run solrwayback
-    - name: Start SolrWayback
-      ansible.builtin.command:
-        argv:
-          - bash
-          - ./solrwayback_bundle.sh
-          - start
+    - name: Start bundled Apache Solr as root
+      ansible.builtin.shell: |
+        umask 000
+        ./solr-9/bin/solr start -force -c -m 4g
+      args:
         chdir: "{{ solrwayback_package_dir }}"
-      register: solrwayback_start
-      changed_when: "'Started SolrWayback' in solrwayback_start.stdout"
+
+    - name: Verify bundled Apache Solr is running
+      ansible.builtin.uri:
+        url: "http://localhost:8983/solr/admin/info/system?wt=json"
+      register: solr_response
+      retries: 12
+      delay: 5
+      until: (solr_response.status | default(0)) == 200
+
+    - name: Start bundled Tomcat as root
+      ansible.builtin.shell: |
+        umask 000
+        ./tomcat-9/bin/startup.sh
+      args:
+        chdir: "{{ solrwayback_package_dir }}"
 
     - name: Verify SolrWayback is running
       ansible.builtin.uri:
@@ -117,4 +126,10 @@
       register: solrwayback_response
       retries: 5
       delay: 10
-      until: solrwayback_response.status == 200
+      until: (solrwayback_response.status | default(0)) == 200
+
+    - name: Allow all local users to manage SolrWayback files
+      ansible.builtin.file:
+        path: "{{ solrwayback_package_dir }}"
+        mode: "o+rwX"
+        recurse: true

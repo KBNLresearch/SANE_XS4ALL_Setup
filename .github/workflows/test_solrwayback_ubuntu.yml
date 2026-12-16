@@ -30,8 +30,6 @@ jobs:
             install_solrwayback_ubuntu.yml --syntax-check
 
       - name: Run install_solrwayback_ubuntu.yml
-        env:
-          JAVA_HOME: '/dummy_location'
         run: |
           set -o pipefail
           {
@@ -49,7 +47,7 @@ jobs:
           dpkg -s "openjdk-${java_version}-jdk-headless" >/dev/null
           google-chrome --version
           solrwayback_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["solrwayback_version"])')
-          solrwayback_bundle="/opt/solrwayback-$solrwayback_version/solrwayback_package_$solrwayback_version"
+          solrwayback_bundle="/opt/solrwayback_package_$solrwayback_version"
           test -f "$solrwayback_bundle/solrwayback_bundle.sh"
           test -f "$solrwayback_bundle/tomcat-9/bin/startup.sh"
           test -f "$solrwayback_bundle/solr-9/bin/solr"
