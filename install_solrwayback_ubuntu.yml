@@ -11,6 +11,7 @@
     install_dir: /opt
     download_dir: /var/cache/solrwayback-install
     solrwayback_home: "/opt/solrwayback-{{ solrwayback_version }}"
+    solrwayback_package_dir: "{{ solrwayback_home }}/solrwayback_package_{{ solrwayback_version }}"
 
   tasks:
     - name: Install prerequisites
@@ -45,7 +46,7 @@
     # SolrWayback
     - name: Check whether SolrWayback is already installed
       ansible.builtin.stat:
-        path: "{{ install_dir }}/solrwayback-{{ solrwayback_version }}"
+        path: "{{ solrwayback_package_dir }}/bin/solrwayback.sh"
       register: solrwayback_install
 
     - name: Create SolrWayback directory
@@ -116,7 +117,7 @@
     - name: Start SolrWayback
       ansible.builtin.command:
         argv:
-          - "{{ solrwayback_home }}/bin/solrwayback.sh"
+          - "{{ solrwayback_package_dir }}/bin/solrwayback.sh"
           - start
       register: solrwayback_start
       changed_when: "'SolrWayback started' in solrwayback_start.stdout"
