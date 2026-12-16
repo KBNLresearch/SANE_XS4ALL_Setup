@@ -71,17 +71,24 @@
         replace: '\g<1>{{ solrwayback_http_port }}\2'
 
     # Google Chrome
-    - name: Download Google Chrome
-      ansible.builtin.get_url:
-        url: "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb"
-        dest: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
-        mode: "0644"
-      when: "'google-chrome-stable' not in ansible_facts.packages"
-
     - name: Install Google Chrome
-      ansible.builtin.apt:
-        deb: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
-      when: "'google-chrome-stable' not in ansible_facts.packages"
+      block:
+        - name: Download Google Chrome installer
+          ansible.builtin.get_url:
+            url: "https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb"
+            dest: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
+            mode: "0644"
+          when: "'google-chrome-stable' not in ansible_facts.packages"
+
+        - name: Install Google Chrome package
+          ansible.builtin.apt:
+            deb: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
+          when: "'google-chrome-stable' not in ansible_facts.packages"
+      always:
+        - name: Remove Google Chrome installer
+          ansible.builtin.file:
+            path: "{{ download_dir }}/google-chrome-stable_current_amd64.deb"
+            state: absent
 
     # Verification
     - name: Verify Java installation
