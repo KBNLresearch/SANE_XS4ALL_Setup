@@ -106,6 +106,7 @@
           - -m
           - 4g
         chdir: "{{ solrwayback_package_dir }}"
+      become: false
 
     - name: Verify bundled Apache Solr is running
       ansible.builtin.uri:
@@ -120,6 +121,7 @@
         argv:
           - ./tomcat-9/bin/startup.sh
         chdir: "{{ solrwayback_package_dir }}"
+      become: false
 
     - name: Verify SolrWayback is running
       ansible.builtin.uri:
