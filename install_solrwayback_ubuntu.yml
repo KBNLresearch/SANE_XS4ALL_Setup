@@ -46,7 +46,7 @@
     # SolrWayback
     - name: Check whether SolrWayback is already installed
       ansible.builtin.stat:
-        path: "{{ solrwayback_package_dir }}/bin/solrwayback.sh"
+        path: "{{ solrwayback_package_dir }}/solrwayback_bundle.sh"
       register: solrwayback_found
 
     - name: Create SolrWayback directory
@@ -117,10 +117,12 @@
     - name: Start SolrWayback
       ansible.builtin.command:
         argv:
-          - "{{ solrwayback_package_dir }}/bin/solrwayback.sh"
+          - bash
+          - ./solrwayback_bundle.sh
           - start
+        chdir: "{{ solrwayback_package_dir }}"
       register: solrwayback_start
-      changed_when: "'SolrWayback started' in solrwayback_start.stdout"
+      changed_when: "'Started SolrWayback' in solrwayback_start.stdout"
 
     - name: Verify SolrWayback is running
       ansible.builtin.uri:
