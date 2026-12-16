@@ -33,18 +33,23 @@ jobs:
         env:
           JAVA_HOME: '/dummy_location'
         run: |
-          echo "Starting SolrWayback installation playbook"
-          ansible-playbook -i localhost, -c local \
-            install_solrwayback_ubuntu.yml
+          set -o pipefail
+          {
+            echo "Starting SolrWayback installation playbook"
+            ansible-playbook -i localhost, -c local \
+              install_solrwayback_ubuntu.yml
+          } 2>&1 | while IFS= read -r line; do
+            printf '[%s] %s\n' "$(date -u '+%Y-%m-%dT%H:%M:%SZ')" "$line"
+          done
 
       - name: Verify installed tools
         run: |
           java_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["java_version"])')
-          /usr/lib/jvm/msopenjdk-${java_version}-amd64/bin/java -version
+          java -version
+          dpkg -s "openjdk-${java_version}-jdk-headless" >/dev/null
           google-chrome --version
           solrwayback_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["solrwayback_version"])')
-          tomcat_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["tomcat_version"])')
-          solr_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["solr_version"])')
-          test -d "/opt/solrwayback-$solrwayback_version"
-          test -d "/opt/apache-tomcat-$tomcat_version"
-          test -d "/opt/solr-$solr_version"
+          solrwayback_bundle="/opt/solrwayback-$solrwayback_version/solrwayback_package_$solrwayback_version"
+          test -f "$solrwayback_bundle/solrwayback_bundle.sh"
+          test -f "$solrwayback_bundle/tomcat-9/bin/startup.sh"
+          test -f "$solrwayback_bundle/solr-9/bin/solr"
