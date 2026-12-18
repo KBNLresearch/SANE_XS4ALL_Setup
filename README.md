@@ -57,7 +57,7 @@ The main tool for working with WARC files is [SolrWayback](https://github.com/ne
 - Solr
 - Chrome (latest)
 
-Exact version numbers for all tools can be specified in the associated [JSON](solrwayback-versions.json)
+Tool versions and the SolrWayback HTTP port can be configured in [solrwayback-config.json](solrwayback-config.json).
 
 ### Python packages
 

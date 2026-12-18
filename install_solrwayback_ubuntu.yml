@@ -5,13 +5,12 @@
   gather_facts: true
 
   vars_files:
-    - solrwayback-versions.json
+    - solrwayback-config.json
 
   vars:
     install_dir: /opt
     download_dir: /var/cache/solrwayback-install
-    solrwayback_package_dir: "{{ install_dir }}/solrwayback_package_{{ solrwayback_version }}"
-    solrwayback_http_port: 8081
+    solrwayback_package_dir: "{{ install_dir }}/solrwayback"
 
   tasks:
     - name: Install prerequisites
@@ -44,17 +43,19 @@
         update_cache: true
 
     # SolrWayback
-    - name: Check whether SolrWayback is already installed
-      ansible.builtin.stat:
-        path: "{{ solrwayback_package_dir }}/solrwayback_bundle.sh"
-      register: solrwayback_found
-
     - name: Download and extract SolrWayback
       ansible.builtin.unarchive:
         src: "https://github.com/netarchivesuite/solrwayback/releases/download/{{ solrwayback_version }}/solrwayback_package_{{ solrwayback_version }}.zip"
         dest: "{{ install_dir }}"
         remote_src: true
-      when: not solrwayback_found.stat.exists
+
+    - name: Move extracted SolrWayback directory to stable path
+      ansible.builtin.command:
+        argv:
+          - mv
+          - -T
+          - "{{ install_dir }}/solrwayback_package_{{ solrwayback_version }}"
+          - "{{ solrwayback_package_dir }}"
 
     - name: Configure bundled Tomcat HTTP port
       ansible.builtin.replace:

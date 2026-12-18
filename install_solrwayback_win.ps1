@@ -5,9 +5,9 @@
 # Must be run as Administrator
 
 # Default installation settings
-$ConfigPath = Join-Path $PSScriptRoot "solrwayback-versions.json"
+$ConfigPath = Join-Path $PSScriptRoot "solrwayback-config.json"
 if (!(Test-Path $ConfigPath)) {
-    throw "Shared version configuration not found: $ConfigPath"
+    throw "Shared SolrWayback configuration not found: $ConfigPath"
 }
 $SharedConfig = Get-Content -Raw -Path $ConfigPath | ConvertFrom-Json
 
