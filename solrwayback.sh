@@ -17,6 +17,22 @@ Commands:
 EOF
 }
 
+check_properties_in_home() {
+    local missing_files=""
+    local filename
+
+    for filename in solrwayback.properties solrwaybackweb.properties; do
+        if [ ! -f "$HOME/$filename" ]; then
+            missing_files="${missing_files}${missing_files:+, }$filename"
+        fi
+    done
+
+    if [ -n "$missing_files" ]; then
+        echo "WARNING: The following property files are missing from $HOME: $missing_files"
+        echo "Please run '$0 properties' to copy them to your home directory."
+    fi
+}
+
 # Check if an argument was provided
 if [ -z "$1" ]; then
     show_help
@@ -37,6 +53,7 @@ case "$1" in
         done
         ;;
     start)
+        check_properties_in_home
         echo "Starting solr..."
         "$SOLRWAYBACK_DIR"/solr-9/bin/solr start -c -m 4g
 
