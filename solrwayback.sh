@@ -9,10 +9,10 @@ Usage: $0 {start|stop|properties|help}
 Manage the SolrWayback service.
 
 Commands:
-  start                 Start Solr and SolrWayback in Tomcat
-  stop                  Stop SolrWayback in Tomcat and Solr
-  properties, -p, --properties
-                        Copy property files to \$HOME and update port 8080 to 8081 in those files
+  start, -s             Start Solr and SolrWayback in Tomcat
+  stop, -t              Stop SolrWayback in Tomcat and Solr
+  properties, -p        Copy property files to \$HOME and update port 8080 to 8081 in those files
+  restart, -r           Restart Solr and SolrWayback in Tomcat (stop then start)
   help, -h, --help      Show this help message
 EOF
 }
@@ -29,7 +29,8 @@ check_properties_in_home() {
 
     if [ -n "$missing_files" ]; then
         echo "WARNING: The following property files are missing from $HOME: $missing_files"
-        echo "Please run '$0 properties' to copy them to your home directory."
+        echo "Please run '$0 -p' to copy them to your home directory or move them there manually."
+        echo "Then restart SolrWayback using '$0 -r'."
     fi
 }
 
@@ -44,7 +45,7 @@ case "$1" in
     help|-h|--help)
         show_help
         ;;
-    properties|-p|--properties)
+    properties|-p)
         echo "Copying properties to $HOME..."
         for source_file in "$SOLRWAYBACK_DIR/properties/"*.properties; do
             target_file="$HOME/$(basename "$source_file")"
@@ -52,7 +53,7 @@ case "$1" in
                 sed -i 's/8080/8081/g' "$target_file"
         done
         ;;
-    start)
+    start|-s)
         check_properties_in_home
         echo "Starting solr..."
         "$SOLRWAYBACK_DIR"/solr-9/bin/solr start -c -m 4g
@@ -63,7 +64,7 @@ case "$1" in
         printf "\n\nStarted SolrWayback\n"
         echo "Access SolrWayback at: http://localhost:8081/solrwayback"
         ;;
-    stop)
+    stop|-t)
         echo "Stopping SolrWayback in tomcat..."
         "$SOLRWAYBACK_DIR"/tomcat-9/bin/shutdown.sh
 
@@ -71,6 +72,10 @@ case "$1" in
         "$SOLRWAYBACK_DIR"/solr-9/bin/solr stop
 
         printf "\n\nStopped SolrWayback\n"
+        ;;
+    restart|-r)
+        "$0" stop
+        "$0" start
         ;;
     *)
         echo "Invalid option: $1"
