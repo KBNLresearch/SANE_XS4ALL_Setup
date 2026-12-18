@@ -42,7 +42,7 @@ jobs:
 
       - name: Verify installed tools
         run: |
-          java_version=$(python3 -c 'import json; print(json.load(open("solrwayback-versions.json"))["java_version"])')
+          java_version=$(python3 -c 'import json; print(json.load(open("solrwayback-config.json"))["java_version"])')
           java -version
           dpkg -s "openjdk-${java_version}-jdk-headless" >/dev/null
           google-chrome --version
