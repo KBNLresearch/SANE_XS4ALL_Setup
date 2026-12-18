@@ -2,13 +2,32 @@
 # Adapted from: https://github.com/netarchivesuite/solrwayback/tree/master/src/bundle (Apache 2.0 licensed)
 SOLRWAYBACK_DIR="/opt/solrwayback"
 
+show_help() {
+    cat <<EOF
+Usage: $0 {start|stop|properties|help}
+
+Manage the SolrWayback service.
+
+Commands:
+  start                 Start Solr and SolrWayback in Tomcat
+  stop                  Stop SolrWayback in Tomcat and Solr
+  properties, -p, --properties
+                        Copy property files to \$HOME and update port 8080 to 8081 in those files
+  help, -h, --help      Show this help message
+EOF
+}
+
 # Check if an argument was provided
 if [ -z "$1" ]; then
-    echo "Usage: $0 {start|stop}"
+    show_help
+    echo "Error: No command provided."
     exit 1
 fi
 
 case "$1" in
+    help|-h|--help)
+        show_help
+        ;;
     properties|-p|--properties)
         echo "Copying properties to $HOME..."
         for source_file in "$SOLRWAYBACK_DIR/properties/"*.properties; do
@@ -38,7 +57,7 @@ case "$1" in
         ;;
     *)
         echo "Invalid option: $1"
-        echo "Usage: $0 {start|stop|properties}"
+        show_help
         exit 2
         ;;
 esac
