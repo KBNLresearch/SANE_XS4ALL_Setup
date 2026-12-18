@@ -6,7 +6,7 @@ show_help() {
     cat <<EOF
 Usage: $0 {start|stop|restart|properties [port]|help}
 
-Manage the SolrWayback service.
+Manage SolrWayback service.
 
 Commands:
   start, -s             Start Solr and SolrWayback in Tomcat
